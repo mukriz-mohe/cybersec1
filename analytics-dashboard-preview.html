@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Analytics Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #030712;
+    color: #f9fafb;
+    min-height: 100vh;
+  }
+
+  /* ── Navbar ── */
+  nav {
+    background: #111827;
+    border-bottom: 1px solid #1f2937;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #22d3ee;
+    letter-spacing: -0.3px;
+  }
+  .nav-brand svg { width: 20px; height: 20px; }
+  .nav-logo { height: 36px; width: auto; object-fit: contain; }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-pill {
+    background: #7c3aed22;
+    border: 1px solid #7c3aed44;
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .nav-email { font-size: 12px; color: #6b7280; }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  /* ── Page header ── */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-size: 22px; font-weight: 700; color: #fff; }
+  .page-header p { font-size: 13px; color: #6b7280; margin-top: 4px; }
+  .page-header span { color: #a78bfa; }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: inline-flex;
+    gap: 4px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    background: transparent;
+    color: #6b7280;
+  }
+  .tab-btn.active-q { background: #7c3aed; color: #fff; }
+  .tab-btn.active-a { background: #0891b2; color: #fff; }
+
+  /* ── Metric cards ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 540px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .card-value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-suffix {
+    font-size: 11px;
+    color: #374151;
+    margin-top: 6px;
+  }
+  .cyan   { color: #22d3ee; }
+  .purple { color: #a78bfa; }
+  .amber  { color: #fbbf24; }
+
+  /* ── Chart section ── */
+  .chart-box {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 14px;
+    padding: 20px 20px 12px;
+  }
+  .chart-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+  .chart-sub   { font-size: 12px; color: #6b7280; margin-bottom: 20px; }
+
+  /* SVG chart */
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg.bar-chart { display: block; width: 100%; min-width: 420px; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 48px;
+    border-top: 1px solid #1f2937;
+    padding-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: #374151;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-brand">
+    <img class="nav-logo" src="data:image/webp;base64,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" alt="POLYCC Logo" />
+    CyberSec Dashboard
+  </div>
+  <div class="nav-right">
+    <span class="nav-pill">Admin</span>
+    <span class="nav-email">pensyarah@example.edu.my</span>
+  </div>
+</nav>
+
+<!-- Main -->
+<main>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <h1>Admin Panel</h1>
+    <p>Urus soalan quiz sebagai <span>pensyarah@example.edu.my</span></p>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn">Soalan Quiz</button>
+    <button class="tab-btn active-a">Analytics</button>
+  </div>
+
+  <!-- 3 Metric Cards -->
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-label">Pelajar Aktif</div>
+      <div class="card-value cyan">24</div>
+      <div class="card-suffix">pelajar</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Purata Skor Quiz</div>
+      <div class="card-value purple">67.4%</div>
+      <div class="card-suffix">keseluruhan</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Topik Paling Lemah</div>
+      <div class="card-value amber" style="font-size:17px;line-height:1.3;">Asymmetric Encryption</div>
+      <div class="card-suffix">42.1% purata</div>
+    </div>
+  </div>
+
+  <!-- Bar Chart -->
+  <div class="chart-box">
+    <div class="chart-title">Purata Skor per Topik</div>
+    <div class="chart-sub">Topik dengan skor rendah memerlukan perhatian</div>
+
+    <div class="chart-wrap">
+      <svg class="bar-chart" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Y axis grid lines & labels -->
+        <line x1="52" y1="20"  x2="672" y2="20"  stroke="#1f2937" stroke-width="1"/>
+        <line x1="52" y1="70"  x2="672" y2="70"  stroke="#1f2937" stroke-width="1"/>
+        <line x1="52" y1="120" x2="672" y2="120" stroke="#1f2937" stroke-width="1"/>
+        <line x1="52" y1="170" x2="672" y2="170" stroke="#1f2937" stroke-width="1"/>
+        <line x1="52" y1="220" x2="672" y2="220" stroke="#1f2937" stroke-width="1"/>
+
+        <text x="46" y="24"  text-anchor="end" fill="#6b7280" font-size="10">100%</text>
+        <text x="46" y="74"  text-anchor="end" fill="#6b7280" font-size="10">75%</text>
+        <text x="46" y="124" text-anchor="end" fill="#6b7280" font-size="10">50%</text>
+        <text x="46" y="174" text-anchor="end" fill="#6b7280" font-size="10">25%</text>
+        <text x="46" y="224" text-anchor="end" fill="#6b7280" font-size="10">0%</text>
+
+        <!-- Y axis line -->
+        <line x1="52" y1="20" x2="52" y2="220" stroke="#374151" stroke-width="1"/>
+
+        <!-- Bars (sorted ascending by score) -->
+        <!-- 1. Asymmetric Encryption: 42.1% → red -->
+        <rect x="58"  y="136" width="34" height="84" rx="4" fill="#f87171"/>
+        <text x="75"  y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,75,238)">Asymmetric Enc.</text>
+
+        <!-- 2. Phishing: 51% → amber -->
+        <rect x="110" y="118" width="34" height="102" rx="4" fill="#fbbf24"/>
+        <text x="127" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,127,238)">Phishing</text>
+
+        <!-- 3. Social Engineering: 54% → amber -->
+        <rect x="162" y="112" width="34" height="108" rx="4" fill="#fbbf24"/>
+        <text x="179" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,179,238)">Social Eng.</text>
+
+        <!-- 4. Malware: 61% → amber -->
+        <rect x="214" y="98"  width="34" height="122" rx="4" fill="#fbbf24"/>
+        <text x="231" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,231,238)">Malware</text>
+
+        <!-- 5. Hashing: 63% → amber -->
+        <rect x="266" y="94"  width="34" height="126" rx="4" fill="#fbbf24"/>
+        <text x="283" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,283,238)">Hashing</text>
+
+        <!-- 6. VPN: 70% → amber -->
+        <rect x="318" y="80"  width="34" height="140" rx="4" fill="#fbbf24"/>
+        <text x="335" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,335,238)">VPN</text>
+
+        <!-- 7. IDS/IPS: 76% → cyan -->
+        <rect x="370" y="68"  width="34" height="152" rx="4" fill="#22d3ee"/>
+        <text x="387" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,387,238)">IDS/IPS</text>
+
+        <!-- 8. Symmetric Enc.: 78% → cyan -->
+        <rect x="422" y="64"  width="34" height="156" rx="4" fill="#22d3ee"/>
+        <text x="439" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,439,238)">Symmetric Enc.</text>
+
+        <!-- 9. Firewall: 80% → cyan -->
+        <rect x="474" y="60"  width="34" height="160" rx="4" fill="#22d3ee"/>
+        <text x="491" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,491,238)">Firewall</text>
+
+        <!-- 10. Confidentiality: 83% → cyan -->
+        <rect x="526" y="54"  width="34" height="166" rx="4" fill="#22d3ee"/>
+        <text x="543" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,543,238)">Confidentiality</text>
+
+        <!-- 11. Integrity: 87% → cyan -->
+        <rect x="578" y="46"  width="34" height="174" rx="4" fill="#22d3ee"/>
+        <text x="595" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,595,238)">Integrity</text>
+
+        <!-- 12. Availability: 91% → cyan -->
+        <rect x="630" y="38"  width="34" height="182" rx="4" fill="#22d3ee"/>
+        <text x="647" y="238" text-anchor="middle" fill="#9ca3af" font-size="9" transform="rotate(-35,647,238)">Availability</text>
+
+      </svg>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#f87171;"></div>
+        Kritikal — skor &lt; 50%
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#fbbf24;"></div>
+        Perlu ditambahbaik — 50–74%
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#22d3ee;"></div>
+        Baik — skor ≥ 75%
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>Made with IBM Bob</footer>
+
+</body>
+</html>
